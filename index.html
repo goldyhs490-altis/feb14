@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Valentine, Bhagyashri</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Parisienne&family=Quicksand:wght@300;500&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- 1. SETTINGS & VARIABLES --- */
+        :root {
+            --bg-dark: #05000a;
+            --neon-pink: #ff007f;
+            --neon-blue: #00f3ff;
+            --gold: #ffd700;
+            --glass: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background-color: var(--bg-dark);
+            color: white;
+            font-family: 'Quicksand', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            perspective: 1000px;
+        }
+
+        /* --- 2. BACKGROUND ANIMATION --- */
+        #canvas-bg {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at center, #1a0021 0%, #000000 100%);
+        }
+
+        /* --- 3. TYPOGRAPHY & NEON --- */
+        h1, h2 {
+            font-family: 'Parisienne', cursive;
+            font-weight: 400;
+        }
+
+        .neon-text {
+            color: #fff;
+            text-shadow: 
+                0 0 5px #fff, 
+                0 0 10px var(--neon-pink), 
+                0 0 20px var(--neon-pink), 
+                0 0 40px var(--neon-pink);
+            animation: flicker 3s infinite alternate;
+        }
+
+        @keyframes flicker {
+            0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% { opacity: 1; }
+            20%, 24%, 55% { opacity: 0.5; }
+        }
+
+        .glass-panel {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            text-align: center;
+            max-width: 90%;
+            width: 500px;
+            transition: transform 0.5s ease;
+        }
+
+        /* --- 4. PAGES SYSTEM --- */
+        .page {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.9);
+            transition: all 1s ease-in-out;
+        }
+
+        .page.active {
+            opacity: 1;
+            pointer-events: all;
+            transform: scale(1);
+        }
+
+        /* --- 5. 3D CUBE --- */
+        .scene {
+            width: 200px;
+            height: 200px;
+            perspective: 600px;
+            margin: 50px auto;
+        }
+
+        .cube {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: rotateCube 10s infinite linear;
+        }
+
+        .cube-face {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 0, 127, 0.2);
+            border: 2px solid var(--neon-pink);
+            line-height: 200px;
+            font-size: 40px;
+            font-weight: bold;
+            color: white;
+            text-align: center;
+            box-shadow: 0 0 20px var(--neon-pink) inset;
+            font-family: 'Parisienne', cursive;
+        }
+
+        .face-front  { transform: rotateY(  0deg) translateZ(100px); }
+        .face-right  { transform: rotateY( 90deg) translateZ(100px); }
+        .face-back   { transform: rotateY(180deg) translateZ(100px); }
+        .face-left   { transform: rotateY(-90deg) translateZ(100px); }
+        .face-top    { transform: rotateX( 90deg) translateZ(100px); }
+        .face-bottom { transform: rotateX(-90deg) translateZ(100px); }
+
+        @keyframes rotateCube {
+            from { transform: rotateX(0deg) rotateY(0deg); }
+            to { transform: rotateX(360deg) rotateY(360deg); }
+        }
+
+        /* --- 6. INTERACTIVE ELEMENTS --- */
+        .btn {
+            margin-top: 20px;
+            padding: 12px 35px;
+            background: linear-gradient(45deg, var(--neon-pink), var(--neon-blue));
+            border: none;
+            border-radius: 30px;
+            color: white;
+            font-size: 1.2rem;
+            font-family: 'Quicksand', sans-serif;
+            cursor: pointer;
+            box-shadow: 0 0 15px var(--neon-pink);
+            transition: 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px var(--neon-blue);
+        }
+
+        .heart-3d {
+            font-size: 100px;
+            color: #ff0055;
+            filter: drop-shadow(0 0 20px #ff0055);
+            animation: heartbeat 1.5s infinite;
+            display: inline-block;
+        }
+        
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            15% { transform: scale(1.3); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+
+        #noBtn {
+            position: absolute;
+            background: #333;
+            box-shadow: none;
+            transition: transform 0.2s ease; /* Thoda smooth move ke liye */
+        }
+
+        .trail {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: var(--gold);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1000;
+            box-shadow: 0 0 10px var(--gold);
+            animation: fadeTrail 1s linear forwards;
+        }
+        @keyframes fadeTrail {
+            to { opacity: 0; transform: scale(0); }
+        }
+
+        .typewriter {
+            border-right: 2px solid var(--neon-blue);
+            white-space: nowrap;
+            overflow: hidden;
+            margin: 0 auto;
+            width: 0;
+            animation: typing 3s steps(30, end) forwards, blink .75s step-end infinite;
+        }
+        @keyframes typing { to { width: 100%; } }
+        @keyframes blink { from, to { border-color: transparent } 50% { border-color: var(--neon-blue); } }
+
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas-bg"></canvas>
+
+    <audio id="bg-music" loop>
+        <source src="Perfect - Ed Sheeran.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="page0" class="page active">
+        <div class="glass-panel">
+            <h1 style="font-size: 3rem; color: var(--neon-blue);">Hello, Beautiful</h1>
+            <p style="margin: 20px 0;">A small world created just for you.</p>
+            <button class="btn" onclick="startJourney()">Enter World</button>
+        </div>
+    </div>
+
+    <div id="page1" class="page">
+        <div class="glass-panel">
+            <h1 class="neon-text" style="font-size: 4rem;">Bhagyashri</h1>
+            <div class="heart-3d">❤️</div>
+            <p style="font-size: 1.5rem; margin-top: 10px;">My Heart Beats for You</p>
+            <button class="btn" onclick="nextPage(2)">See Magic &rarr;</button>
+        </div>
+    </div>
+
+    <div id="page2" class="page">
+        <div class="glass-panel" style="background: transparent; border: none; box-shadow: none;">
+            <h2 class="neon-text" style="font-size: 2.5rem;">My World Revolves Around You</h2>
+            <div class="scene">
+                <div class="cube">
+                    <div class="cube-face face-front">Love</div>
+                    <div class="cube-face face-back">Forever</div>
+                    <div class="cube-face face-right">You</div>
+                    <div class="cube-face face-left">Me</div>
+                    <div class="cube-face face-top">❤️</div>
+                    <div class="cube-face face-bottom">Bhagyashri</div>
+                </div>
+            </div>
+            <button class="btn" onclick="nextPage(3)">Go Deeper &rarr;</button>
+        </div>
+    </div>
+
+    <div id="page3" class="page">
+        <div class="glass-panel">
+            <h2 style="font-size: 2.5rem; color: var(--gold);">One Question...</h2>
+            <br>
+            <div style="font-size: 1.8rem; font-family: 'Parisienne'; min-width: 300px;">
+                <p id="type-text"></p> 
+            </div>
+            <div style="position: relative; height: 150px; margin-top: 30px; display: flex; justify-content: center; gap: 20px;">
+                <button class="btn" onclick="sayYes()">YES, I Will! 💖</button>
+                <button id="noBtn" class="btn" onmouseover="dodgeBtn()" ontouchstart="dodgeBtn()">No 🙈</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="page4" class="page">
+        <div class="glass-panel" style="border-color: var(--neon-pink);">
+            <h1 class="neon-text" style="font-size: 4rem;">I Knew It! 💍</h1>
+            <p style="font-size: 1.5rem;">Happy Valentine's Day, My Love!</p>
+            <br>
+            <p style="color: var(--gold);">Screenshots lelo, ye moment save karna hai! 😉</p>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. FIREFLY ANIMATION ---
+        const canvas = document.getElementById('canvas-bg');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const particles = [];
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 1;
+                this.speedX = Math.random() * 1 - 0.5;
+                this.speedY = Math.random() * 1 - 0.5;
+                this.color = `rgba(${Math.random()*100+155}, 0, ${Math.random()*200+55}, ${Math.random()*0.8})`;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.size > 0.2) this.size -= 0.01; else this.size = Math.random() * 2 + 1;
+                if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
+            }
+        }
+        function init() { for(let i=0; i<60; i++) particles.push(new Particle()); }
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+        init(); animate();
+
+        // --- 2. MUSIC & NAVIGATION ---
+        function startJourney() {
+            const music = document.getElementById('bg-music');
+            music.play().catch(error => {
+                console.log("Audio play failed. Ensure the file name is correct and in the same folder.");
+            });
+            nextPage(1);
+        }
+
+        function nextPage(n) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page' + n).classList.add('active');
+            if(n === 3) setTimeout(startTypewriter, 500);
+        }
+
+        // --- 3. EXTRAS ---
+        function startTypewriter() {
+            const text = "Will you stay with me forever?";
+            const element = document.getElementById('type-text');
+            element.innerText = text;
+            element.classList.add('typewriter');
+        }
+
+        function dodgeBtn() {
+            const btn = document.getElementById('noBtn');
+            
+            // Random Text Logic
+            const phrases = ["Soch lo 🤔", "Kyu? 🥺", "Jaan please ❤️", "Oo hello! 🤨", "Really? 😭", "Sorry, button kharab hai 🛠️", "Pakdo mujhe! 🏃‍♂️", "No chance 😜", "Ek baar aur socho"];
+            const randomPhrase = phrases[Math.floor(Math.random() * phrases.length)];
+            btn.innerText = randomPhrase;
+
+            // Random Movement Logic
+            const x = (Math.random() - 0.5) * 350;
+            const y = (Math.random() - 0.5) * 350;
+            btn.style.transform = `translate(${x}px, ${y}px)`;
+        }
+
+        function sayYes() {
+            nextPage(4);
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.innerHTML = '❤️';
+                heart.style.position = 'fixed';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.top = '-50px';
+                heart.style.fontSize = Math.random() * 30 + 20 + 'px';
+                heart.style.animation = `fall 3s linear`;
+                heart.style.zIndex = "2000";
+                document.body.appendChild(heart);
+                setTimeout(() => heart.remove(), 3000);
+            }, 100);
+        }
+
+        document.addEventListener('mousemove', (e) => {
+            let trail = document.createElement('div');
+            trail.className = 'trail';
+            trail.style.left = e.pageX + 'px'; trail.style.top = e.pageY + 'px';
+            document.body.appendChild(trail);
+            setTimeout(() => trail.remove(), 800);
+        });
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        });
+    </script>
+    <style>
+        @keyframes fall { to { transform: translateY(100vh) rotate(360deg); opacity: 0; } }
+    </style>
+</body>
+</html>
